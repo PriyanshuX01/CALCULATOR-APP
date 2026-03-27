@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO CALCULATOR</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+/* INTRO */
+#intro {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#logo {
+    font-size: 42px;
+    letter-spacing: 4px;
+    opacity: 0;
+    transform: scale(0.5);
+    animation: zoom 2s ease forwards;
+}
+
+#sub {
+    margin-top: 10px;
+    font-size: 14px;
+    opacity: 0;
+    animation: fade 2s ease forwards 1.5s;
+}
+
+@keyframes zoom {
+    0% {opacity:0; transform:scale(0.4);}
+    50% {opacity:1; transform:scale(1.2);}
+    100% {transform:scale(1);}
+}
+
+@keyframes fade {
+    to {opacity:1;}
+}
+
+.hide {
+    animation: hide 1s forwards;
+}
+
+@keyframes hide {
+    to {opacity:0; visibility:hidden;}
+}
+
+/* CALCULATOR */
+.calculator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    width: 340px;
+    padding: 20px;
+    border-radius: 15px;
+    background: #111;
+    opacity: 0;
+    animation: show 1s ease forwards;
+    animation-delay: 2.5s;
+}
+
+@keyframes show {
+    to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+/* DISPLAY */
+#display {
+    width: 100%;
+    height: 60px;
+    font-size: 22px;
+    text-align: right;
+    border-radius: 10px;
+    border: none;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #000;
+    color: white;
+}
+
+/* BUTTONS */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 10px;
+}
+
+button {
+    position: relative;
+    overflow: hidden;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: #222;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.num {
+    background: #1f2937;
+}
+
+.num:hover {
+    transform: translateY(-4px);
+    background: #334155;
+}
+
+.num:active {
+    transform: scale(0.9);
+}
+
+.equal { background: #16a34a; }
+.clear { background: #dc2626; }
+
+/* RIPPLE */
+button span.ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple 0.5s linear;
+    background: rgba(255,255,255,0.4);
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* WELCOME */
+#welcome {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    padding: 10px 20px;
+    border-radius: 10px;
+    opacity: 0;
+    animation: showWelcome 1s ease forwards;
+    animation-delay: 3s;
+}
+
+@keyframes showWelcome {
+    to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+    <div id="logo">PRO CALCULATOR</div>
+    <div id="sub">App by Priyanshu Upadhyay</div>
+</div>
+
+<!-- AUDIO -->
+<audio id="introSound">
+    <source src="intro.mp3" type="audio/mp3">
+</audio>
+
+<audio id="clickSound">
+    <source src="click.mp3" type="audio/mp3">
+</audio>
+
+<!-- CALCULATOR -->
+<div class="calculator">
+    <input id="display">
+
+    <div class="buttons">
+        <button onclick="press(this);clearDisplay()" class="clear">C</button>
+        <button onclick="press(this);append('(')">(</button>
+        <button onclick="press(this);append(')')">)</button>
+        <button onclick="press(this);append('/')">÷</button>
+        <button onclick="press(this);sqrt()">√</button>
+
+        <button class="num" onclick="press(this);append('7')">7</button>
+        <button class="num" onclick="press(this);append('8')">8</button>
+        <button class="num" onclick="press(this);append('9')">9</button>
+        <button onclick="press(this);append('*')">×</button>
+        <button onclick="press(this);power()">x²</button>
+
+        <button class="num" onclick="press(this);append('4')">4</button>
+        <button class="num" onclick="press(this);append('5')">5</button>
+        <button class="num" onclick="press(this);append('6')">6</button>
+        <button onclick="press(this);append('-')">−</button>
+        <button onclick="press(this);sin()">sin</button>
+
+        <button class="num" onclick="press(this);append('1')">1</button>
+        <button class="num" onclick="press(this);append('2')">2</button>
+        <button class="num" onclick="press(this);append('3')">3</button>
+        <button onclick="press(this);append('+')">+</button>
+        <button onclick="press(this);cos()">cos</button>
+
+        <button class="num" onclick="press(this);append('0')">0</button>
+        <button onclick="press(this);append('.')">.</button>
+        <button onclick="press(this);calculate()" class="equal">=</button>
+        <button onclick="press(this);tan()">tan</button>
+        <button onclick="press(this);log()">log</button>
+    </div>
+</div>
+
+<div id="welcome">👋 Welcome! Ready to calculate</div>
+
+<script>
+let display = document.getElementById("display");
+let introPlayed = false;
+
+// FIRST CLICK = INTRO SOUND ONLY
+document.body.addEventListener("click", function firstClick(){
+    if(!introPlayed){
+        let intro = document.getElementById("introSound");
+        intro.play();
+        introPlayed = true;
+        document.getElementById("intro").classList.add("hide");
+    }
+}, { once: true });
+
+// BUTTON SOUND
+function press(btn){
+    if(!introPlayed) return; // skip first click
+    let click = document.getElementById("clickSound");
+    click.currentTime = 0;
+    click.play();
+
+    // RIPPLE EFFECT
+    let circle = document.createElement("span");
+    let diameter = Math.max(btn.clientWidth, btn.clientHeight);
+    circle.style.width = circle.style.height = diameter + "px";
+    circle.classList.add("ripple");
+    btn.appendChild(circle);
+    setTimeout(()=> circle.remove(), 500);
+}
+
+// CALCULATOR FUNCTIONS
+function append(val){ display.value += val; }
+function clearDisplay(){ display.value=""; }
+function calculate(){
+    try { display.value = eval(display.value); }
+    catch { display.value="Error"; }
+}
+
+// SCIENTIFIC
+function sqrt(){ display.value = Math.sqrt(eval(display.value)); }
+function power(){ display.value = Math.pow(eval(display.value),2); }
+function sin(){ display.value = Math.sin(eval(display.value)); }
+function cos(){ display.value = Math.cos(eval(display.value)); }
+function tan(){ display.value = Math.tan(eval(display.value)); }
+function log(){ display.value = Math.log10(eval(display.value)); }
+</script>
+
+</body>
+</html>
